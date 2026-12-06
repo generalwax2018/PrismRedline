@@ -19,6 +19,10 @@ def test_phase_gating():
     assert tool_allowed_in_phase("nmap_scan", phase=3) is True
     # Cheatsheet always allowed
     assert tool_allowed_in_phase("cheatsheet", phase=1) is True
+    # searchsploit is phase 4 only (refused in phases 1-3, allowed in phase 4)
+    for p in (1, 2, 3):
+        assert tool_allowed_in_phase("searchsploit", phase=p) is False
+    assert tool_allowed_in_phase("searchsploit", phase=4) is True
     print("phase gating: ok")
 
 
