@@ -152,6 +152,20 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "searchsploit",
+            "description": "Search local Exploit-DB via searchsploit for a service and version string (e.g. 'Apache 2.4.49'). Phase 4.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string", "description": "Service and version search term (e.g. 'Apache 2.4.49')"},
+                },
+                "required": ["query"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "cheatsheet",
             "description": "Look up a local cheatsheet (nmap, privesc, ad) for traditional commands.",
             "parameters": {
@@ -497,6 +511,17 @@ def run_tool(name: str, args: Dict[str, Any]) -> str:
                 cmd = f"bloodhound-python -d {shlex.quote(domain)} -c all"
             output = _run(cmd, 600)
             record_scan(dc or domain, output, tool="bloodhound")
+            return output
+
+        elif name == "searchsploit":
+            query = args.get("query", "").strip()
+            if not query:
+                return "Missing required 'query' argument."
+            if not Confirm.ask(f"Run searchsploit for {query}?", default=False):
+                return "Search cancelled by user."
+            cmd = f"searchsploit {shlex.quote(query)}"
+            output = _run(cmd, 120)
+            record_scan(query, output, tool="searchsploit")
             return output
 
         elif name == "cheatsheet":
